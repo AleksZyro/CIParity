@@ -222,6 +222,9 @@ def test_pytest_targets_are_redacted():
     "expression, value, expected",
     [
         ("matrix.value == 3", 3, True),
+        ("matrix.value == true", True, True),
+        ("matrix.value != false", True, True),
+        ("matrix.value == true", 1, None),
         ("matrix.value != -2", -2, False),
         ("matrix.value == 1", True, None),
         ("matrix.value == 3", "3", None),

@@ -63,7 +63,7 @@ The local inspector inventories Python and Node manifests and lockfiles. For PEP
 
 **GitHub Actions.** The inspector reads both YAML extensions, event names, job IDs and names, runner labels, job dependencies, conditions, run defaults, environment scopes and ordered action/run steps. JSON inspection includes safe step IDs, recognised command types and direct references to known step IDs in supported expression fields. Display names and raw expressions stay private.
 
-The inspector resolves boolean literals and simple step conditions such as `matrix.arch != 'ppc64le'` for ASCII string values, plus integer literals compared with numeric values. A false guard excludes the job or step from the comparison. For an unresolved guard, a difference remains potential and a match remains unknown. Inventory JSON lists excluded steps and unresolved step conditions per variant. Job-level conditions are interpreted before matrix expansion, without matrix values.
+The inspector resolves boolean literals and simple step conditions such as `matrix.arch != 'ppc64le'` for ASCII string values, plus integer literals compared with numeric values and boolean literals compared with booleans. A false guard excludes the job or step from the comparison. For an unresolved guard, a difference remains potential and a match remains unknown. Inventory JSON lists excluded steps and unresolved step conditions per variant. Job-level conditions are interpreted before matrix expansion, without matrix values.
 
 | Declaration | Interpretation |
 | --- | --- |
