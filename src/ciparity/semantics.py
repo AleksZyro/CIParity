@@ -25,6 +25,12 @@ COMMANDS = {
     "pytest": ("pytest", "test", "pytest"),
     "python -m pytest": ("python -m pytest", "test", "python"),
     "python -m pip install -r requirements.txt": ("pip requirements.txt", "install", "python"),
+    "python -m pip install -r requirements-dev.txt": (
+        "pip requirements-dev.txt",
+        "install",
+        "python",
+    ),
+    "pip install -r requirements-dev.txt": ("pip requirements-dev.txt", "install", "pip"),
     "pip install -r requirements.txt": ("pip requirements.txt", "install", "pip"),
     "python -m pip install -e .": ("pip editable project", "install", "python"),
     "uv sync": ("uv sync", "install", "uv"),
@@ -34,6 +40,7 @@ COMMANDS = {
 }
 MANIFESTS = {
     "pip requirements.txt": ("requirements.txt",),
+    "pip requirements-dev.txt": ("requirements-dev.txt",),
     "uv sync": ("pyproject.toml",),
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),

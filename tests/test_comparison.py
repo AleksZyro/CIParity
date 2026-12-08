@@ -196,6 +196,7 @@ jobs:
         ("python -m pytest -q --strict-markers", "python -m pytest -q --strict-markers"),
         ("pytest -q && echo secret", None),
         ("pytest\n-q", None),
+        ("python -m pip install -r requirements-dev.txt", "pip requirements-dev.txt"),
         ("uv run python -m pytest -x", "uv run python -m pytest -x"),
     ],
 )
