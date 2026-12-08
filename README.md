@@ -74,7 +74,7 @@ The inspector resolves boolean literals and simple step conditions such as `matr
 | `env` | Names and local presence only. Each finding cites the first applicable declaration, favouring a step with a satisfied guard. Dynamic environment mappings are marked in the report. |
 | `uses`, `run` | Recognised action boundaries and a small set of whole commands. Reusable workflows and opaque actions remain visible. Arbitrary scripts stay private. |
 
-Recognised commands are `pytest`, `python -m pytest`, `uv run pytest`, `uv sync`, `npm ci`, `pip install -r requirements.txt`, `python -m pip install -r requirements.txt` and `python -m pip install -e .`. CIParity compares invocations when their purpose matches. Common standalone pytest flags such as `-q`, `-x` and `--collect-only` are recognised. Other flags, pipelines and multiline scripts require manual inspection.
+Recognised commands are `pytest`, `python -m pytest`, `uv run pytest`, `uv sync`, `npm ci`, `pip install -r requirements.txt`, `python -m pip install -r requirements.txt` and `python -m pip install -e .`. CIParity compares invocations when their purpose matches. Common standalone pytest flags such as `-q`, `-x` and `--collect-only` are recognised. Conventional relative test targets are compared and withheld from output. Other flags, pipelines and multiline scripts require manual inspection.
 
 With `--local-command`, the local shell and directory apply only to recognised CI invocations of the same purpose. Without a local command they supply a baseline for each run step.
 

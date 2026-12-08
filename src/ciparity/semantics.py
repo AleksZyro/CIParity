@@ -146,6 +146,12 @@ PYTEST_FLAGS = {
 }
 
 
+TEST_TARGET = re.compile(
+    r"(?:tests?(?:/[A-Za-z0-9_-]+)*/?|(?:[A-Za-z0-9_-]+/)*test_"
+    r"[A-Za-z0-9_-]+\.py)(?:::[A-Za-z_][A-Za-z0-9_]*){0,2}"
+)
+
+
 def command_kind(command: str | None) -> tuple[str, str, str] | None:
     if not command:
         return None
@@ -160,6 +166,11 @@ def command_kind(command: str | None) -> tuple[str, str, str] | None:
             continue
         parts = prefix.split()
         args = tokens[len(parts) :]
-        if tokens[: len(parts)] == parts and args and all(arg in PYTEST_FLAGS for arg in args):
-            return (" ".join([label, *args]), purpose, tool)
+        if (
+            tokens[: len(parts)] == parts
+            and args
+            and all(arg in PYTEST_FLAGS or TEST_TARGET.fullmatch(arg) for arg in args)
+        ):
+            public_args = [arg if arg in PYTEST_FLAGS else "<test target>" for arg in args]
+            return (" ".join([label, *public_args]), purpose, tool)
     return None

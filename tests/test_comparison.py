@@ -203,3 +203,14 @@ def test_static_pytest_flags(command, expected):
 
     result = command_kind(command)
     assert (result[0] if result else None) == expected
+
+
+def test_pytest_targets_are_redacted():
+    from ciparity.semantics import command_kind
+
+    assert command_kind("pytest -q tests/private/test_feature.py::test_one") == (
+        "pytest -q <test target>",
+        "test",
+        "pytest",
+    )
+    assert command_kind("pytest https://example.org/test_feature.py") is None
