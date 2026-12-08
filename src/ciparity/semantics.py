@@ -7,7 +7,7 @@ from typing import Any
 from packaging.version import InvalidVersion, Version
 
 from .local import SHELLS
-from .matrix import resolve
+from .matrix import MATRIX_PATH, matrix_property, resolve
 from .models import CIEnvironment, Job, Status, Step
 
 # Explicit recognisers avoid treating a custom runner label as a hosted platform.
@@ -21,7 +21,7 @@ RUNNERS.update({f"ubuntu-{tag}-arm": "Linux" for tag in ("22.04", "24.04", "26.0
 RUNNERS["windows-11-arm"] = "Windows"
 VERSION = re.compile(r"(?:0|[1-9][0-9]?)(?:\.(?:0|[1-9][0-9]?)){0,2}")
 MATRIX_CONDITION = re.compile(
-    r"matrix\.([A-Za-z_][\w-]*)\s*(==|!=)\s*(?:'([^']*)'|(-?(?:0|[1-9][0-9]{0,17}))|(true|false))",
+    rf"matrix\.({MATRIX_PATH})\s*(==|!=)\s*(?:'([^']*)'|(-?(?:0|[1-9][0-9]{{0,17}}))|(true|false))",
     re.ASCII,
 )
 COMMANDS = {
@@ -86,7 +86,7 @@ def condition_value(condition: str | bool | None, variant: dict[str, Any]) -> bo
     match = MATRIX_CONDITION.fullmatch(expression)
     if not match:
         return None
-    left = variant.get(match[1])
+    left = matrix_property(variant, match[1])
     if match[3] is not None and isinstance(left, str) and left.isascii() and match[3].isascii():
         equal = left.lower() == match[3].lower()
     elif match[4] is not None and type(left) in (int, float):

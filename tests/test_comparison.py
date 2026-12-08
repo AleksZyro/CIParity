@@ -234,3 +234,11 @@ def test_typed_matrix_conditions(expression, value, expected):
     from ciparity.semantics import condition_value
 
     assert condition_value(expression, {"value": value}) is expected
+
+
+def test_matrix_object_field_condition():
+    from ciparity.semantics import condition_value
+
+    variant = {"target": {"experimental": True}}
+    assert condition_value("matrix.target.experimental == false", variant) is False
+    assert condition_value("matrix.target.missing == false", variant) is None
