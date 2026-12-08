@@ -248,6 +248,18 @@ def compare(
         if step.command is None:
             continue
         cmd = command_kind(step.command)
+        if (
+            cmd is None
+            and len(step.command.strip().splitlines()) > 1
+            and any(
+                (line_command := command_kind(line)) is not None and line_command[1] == "test"
+                for line in step.command.strip().splitlines()
+            )
+        ):
+            notes.append(
+                f"Step {step.number} contains a line resembling a test command. "
+                "Review the complete script manually."
+            )
         same_purpose = cmd is not None and local_command is not None and cmd[1] == local_command[1]
         local_scope = local_command is None or same_purpose
         shell = shell_for(step, ci, variant)
