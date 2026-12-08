@@ -28,6 +28,7 @@ COMMANDS = {
     "pip install -r requirements.txt": ("pip requirements.txt", "install", "pip"),
     "python -m pip install -e .": ("pip editable project", "install", "python"),
     "uv sync": ("uv sync", "install", "uv"),
+    "uv run python -m pytest": ("uv run python -m pytest", "test", "uv"),
     "uv run pytest": ("uv run pytest", "test", "uv"),
     "npm ci": ("npm ci", "install", "npm"),
 }
