@@ -188,3 +188,18 @@ jobs:
     job.condition = False
     assert compare(local, wf, job, 2, ctx).findings == []
     assert ci_view(wf)["jobs"][0]["variants"][1]["python_selectors"] == []
+
+
+@pytest.mark.parametrize(
+    "command, expected",
+    [
+        ("python -m pytest -q --strict-markers", "python -m pytest -q --strict-markers"),
+        ("pytest -q && echo secret", None),
+        ("pytest\n-q", None),
+    ],
+)
+def test_static_pytest_flags(command, expected):
+    from ciparity.semantics import command_kind
+
+    result = command_kind(command)
+    assert (result[0] if result else None) == expected

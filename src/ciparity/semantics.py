@@ -132,5 +132,34 @@ def portable_directory(value: str | None) -> str | None:
     return path.as_posix()
 
 
+PYTEST_FLAGS = {
+    "-q",
+    "--quiet",
+    "-v",
+    "--verbose",
+    "-vv",
+    "-x",
+    "--exitfirst",
+    "--collect-only",
+    "--strict-markers",
+    "--disable-warnings",
+}
+
+
 def command_kind(command: str | None) -> tuple[str, str, str] | None:
-    return COMMANDS.get(command.strip()) if command else None
+    if not command:
+        return None
+    command = command.strip(" \t")
+    if command in COMMANDS:
+        return COMMANDS[command]
+    if not re.fullmatch(r"[\x20-\x7e\t]+", command):
+        return None
+    tokens = command.split()
+    for prefix, (label, purpose, tool) in COMMANDS.items():
+        if purpose != "test":
+            continue
+        parts = prefix.split()
+        args = tokens[len(parts) :]
+        if tokens[: len(parts)] == parts and args and all(arg in PYTEST_FLAGS for arg in args):
+            return (" ".join([label, *args]), purpose, tool)
+    return None

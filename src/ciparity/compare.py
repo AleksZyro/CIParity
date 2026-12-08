@@ -75,12 +75,15 @@ def compare_values(left: str | None, right: str | None) -> Status:
     return Status.MATCH if left == right else Status.DIFFERENCE
 
 
+DEFAULT_CONTEXT = LocalContext()
+
+
 def compare(
     local: LocalEnvironment,
     workflow: Workflow,
     job: Job,
     number: int | None,
-    context: LocalContext = LocalContext(),
+    context: LocalContext = DEFAULT_CONTEXT,
 ) -> Report:
     context.validate()
     index, variant = select_variant(job, number)
@@ -296,10 +299,16 @@ def compare(
             "command",
             "Command invocation",
             declared(
-                context.command.strip() if context.command and local_command else None,
+                (
+                    context.command.strip()
+                    if context.command and local_command and local_command[1] != "test"
+                    else local_command[0]
+                    if local_command
+                    else None
+                ),
                 "--local-command",
             ),
-            step.command.strip() if cmd else None,
+            step.command.strip() if cmd and cmd[1] != "test" else cmd[0] if cmd else None,
             loc,
             "Only whole recognised invocations with the same purpose are compared.",
             "Different launchers can select different environments.",
