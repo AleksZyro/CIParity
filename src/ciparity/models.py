@@ -81,6 +81,7 @@ class Step:
     directory: str | None
     env: set[str]
     dynamic_env: bool
+    shell_source: str = "runner default"
 
 
 @dataclass

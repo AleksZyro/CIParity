@@ -276,7 +276,7 @@ def compare(
             "Run shell",
             declared(context.shell if local_scope else None, "--local-shell"),
             shell,
-            loc,
+            f"{loc} ({step.shell_source})",
             "Uses the effective run defaults and step override.",
             "Quoting and expansion vary by shell.",
             "Check the shell used to start the local command.",

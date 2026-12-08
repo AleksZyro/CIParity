@@ -230,10 +230,15 @@ def report_output(report: Report, as_json: bool, verbose: bool, doctor: bool) ->
         ]
         ordered = sorted(report.findings, key=lambda f: priority.index(f.status))
         for finding in ordered:
+            ci_value = finding.ci.value or "unknown"
+            if finding.id.startswith("shell."):
+                _, separator, source = finding.ci.location.rpartition(" (")
+                if separator:
+                    ci_value += f" ({source}"
             table.add_row(
                 finding.id,
                 finding.local.value or "unknown",
-                finding.ci.value or "unknown",
+                ci_value,
                 finding.status.value,
             )
         console.print(table)

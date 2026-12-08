@@ -82,6 +82,8 @@ The version recogniser deliberately requires quoted string selectors. Numeric YA
 
 ## Reading a report
 
+Text comparisons show the selected runner and the source of each effective shell declaration.
+
 JSON has the top-level fields `schema_version`, `tool_version`, `kind` and `data`. A comparison includes its workflow, job, one-based variant, runner declaration, notes, counts and ordered findings. Finding IDs are stable within a given workflow revision and variant. `null` represents unavailable evidence. There are no timestamps or generated UUIDs. Identical inputs and observations produce the same report.
 
 | Status | Interpretation |

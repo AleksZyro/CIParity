@@ -150,7 +150,14 @@ def parse_workflow(source: str, path: str) -> Workflow:
         job_env, job_dynamic = env_scope(job)
         base_env = workflow_env | job_env
         base_dynamic = workflow_dynamic or job_dynamic
-        run_defaults = defaults(doc) | defaults(job)
+        workflow_defaults = defaults(doc)
+        job_defaults = defaults(job)
+        run_defaults = workflow_defaults | job_defaults
+        default_shell_source = "runner default"
+        if "shell" in job_defaults:
+            default_shell_source = "job defaults"
+        elif "shell" in workflow_defaults:
+            default_shell_source = "workflow defaults"
         needs = job.get("needs", [])
         needs = [needs] if isinstance(needs, str) else needs
         if not isinstance(needs, list) or not all(
@@ -190,6 +197,7 @@ def parse_workflow(source: str, path: str) -> Workflow:
                     optional_text(effective, "working-directory"),
                     base_env | env,
                     base_dynamic or dynamic,
+                    "step override" if "shell" in step else default_shell_source,
                 )
             )
         strategy = mapping(job.get("strategy", {}), "strategy")
