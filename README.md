@@ -68,7 +68,7 @@ The inspector resolves boolean literals and simple step conditions such as `matr
 | Declaration | Interpretation |
 | --- | --- |
 | `runs-on` | Recognised Ubuntu, Windows and macOS labels give an OS family. A moving label leaves the image release open. Self-hosted, custom label sets and runner groups have unknown machine properties. A container keeps its execution environment separate from its host. |
-| `strategy.matrix` | Scalar axes, Cartesian products, partial exclusions and ordered inclusions. Includes can extend surviving original combinations or create an additional variant. |
+| `strategy.matrix` | Scalar axes and one-level objects with scalar fields, Cartesian products, partial exclusions and ordered inclusions. Includes can extend surviving original combinations or create an additional variant. |
 | `actions/setup-python` | Quoted numeric major, minor and patch selectors or a direct matrix reference. Each setup step has its own finding. |
 | `defaults.run`, `shell`, `working-directory` | Workflow defaults, job overrides and step overrides. An unnamed hosted Windows shell resolves to pwsh, a container default to sh. An unnamed Unix shell remains unknown because it permits fallback. Portable project-relative directory declarations are comparable. |
 | `env` | Names and local presence only. Each finding cites the first applicable declaration, favouring a step with a satisfied guard. Dynamic environment mappings are marked in the report. |
@@ -78,7 +78,7 @@ Recognised commands are `pytest`, `python -m pytest`, `uv run pytest`, `uv run p
 
 With `--local-command`, the local shell and directory apply only to recognised CI invocations of the same purpose. Without a local command they supply a baseline for each run step.
 
-The version recogniser deliberately requires quoted string selectors. Numeric YAML values can lose precision, for example an unquoted `3.10`. Only an entire `${{ matrix.axis }}` expression resolves. Nested object axes, expressions that compute matrices, arbitrary expression evaluation, action expansion, Docker image inspection, installed dependency resolution, CI logs and observed runtime data are outside version 0.1.
+The version recogniser deliberately requires quoted string selectors. Numeric YAML values can lose precision, for example an unquoted `3.10`. Only an entire `${{ matrix.axis }}` or `${{ matrix.axis.field }}` string reference resolves. Deeper objects, expressions that compute matrices, arbitrary expression evaluation, action expansion, Docker image inspection, installed dependency resolution, CI logs and observed runtime data are outside version 0.1.
 
 ## Reading a report
 

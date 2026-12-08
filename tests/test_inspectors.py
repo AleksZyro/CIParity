@@ -77,7 +77,7 @@ def test_include_uses_original_combinations():
     "matrix",
     [
         "${{ fromJSON(needs.build.outputs.matrix) }}",
-        {"a": [{"b": 1}]},
+        {"a": [{"b": {"c": 1}}]},
         {"a": list(range(17)), "b": list(range(17))},
         {"a": ["${{ github.ref }}"]},
     ],
@@ -167,3 +167,15 @@ def test_timeout_does_not_leak(tmp_path, monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", timeout)
     assert probe_version("git", binary, tmp_path / "repo") is None
+
+
+def test_static_matrix_object_fields():
+    from ciparity.matrix import expand, resolve
+
+    matrix = {"target": [{"os": "ubuntu-latest", "experimental": False}]}
+    (variant,) = expand(matrix)
+    assert resolve("${{ matrix.target.os }}", variant) == "ubuntu-latest"
+    assert resolve("${{ matrix.target.missing }}", variant) is None
+    assert resolve("${{ matrix.target.experimental }}", variant) is None
+    with pytest.raises(Unsupported):
+        expand({"target": [{"nested": {"os": "ubuntu-latest"}}]})
