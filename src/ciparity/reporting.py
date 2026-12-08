@@ -214,6 +214,9 @@ def report_output(report: Report, as_json: bool, verbose: bool, doctor: bool) ->
             f"CIParity {__version__} | {report.workflow} / {report.job} / variant {report.variant}",
             style="bold",
         )
+        environment = report.environment
+        detail = " / ".join(part for part in (environment.runner, environment.architecture) if part)
+        console.print(f"Runner: {detail}" + (" | container job" if environment.container else ""))
         console.print("  ".join(f"{status.value}: {counts[status.value]}" for status in Status))
         table = Table(box=None, padding=(0, 1), expand=False)
         for title in ("Finding", "Local", "Declared CI", "Status"):
