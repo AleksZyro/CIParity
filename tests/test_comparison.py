@@ -216,3 +216,18 @@ def test_pytest_targets_are_redacted():
         "pytest",
     )
     assert command_kind("pytest https://example.org/test_feature.py") is None
+
+
+@pytest.mark.parametrize(
+    "expression, value, expected",
+    [
+        ("matrix.value == 3", 3, True),
+        ("matrix.value != -2", -2, False),
+        ("matrix.value == 1", True, None),
+        ("matrix.value == 3", "3", None),
+    ],
+)
+def test_typed_matrix_conditions(expression, value, expected):
+    from ciparity.semantics import condition_value
+
+    assert condition_value(expression, {"value": value}) is expected

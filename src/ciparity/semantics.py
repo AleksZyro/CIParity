@@ -20,7 +20,10 @@ RUNNERS = {f"{prefix}-{tag}": family for prefix, (family, tags) in HOSTED.items(
 RUNNERS.update({f"ubuntu-{tag}-arm": "Linux" for tag in ("22.04", "24.04", "26.04")})
 RUNNERS["windows-11-arm"] = "Windows"
 VERSION = re.compile(r"(?:0|[1-9][0-9]?)(?:\.(?:0|[1-9][0-9]?)){0,2}")
-MATRIX_CONDITION = re.compile(r"matrix\.([A-Za-z_][\w-]*)\s*(==|!=)\s*'([^']*)'", re.ASCII)
+MATRIX_CONDITION = re.compile(
+    r"matrix\.([A-Za-z_][\w-]*)\s*(==|!=)\s*(?:'([^']*)'|(-?(?:0|[1-9][0-9]{0,17})))",
+    re.ASCII,
+)
 COMMANDS = {
     "pytest": ("pytest", "test", "pytest"),
     "python -m pytest": ("python -m pytest", "test", "python"),
@@ -84,10 +87,12 @@ def condition_value(condition: str | bool | None, variant: dict[str, Any]) -> bo
     if not match:
         return None
     left = variant.get(match[1])
-    right = match[3]
-    if not isinstance(left, str) or not (left.isascii() and right.isascii()):
+    if match[3] is not None and isinstance(left, str) and left.isascii() and match[3].isascii():
+        equal = left.lower() == match[3].lower()
+    elif match[4] is not None and type(left) in (int, float):
+        equal = left == int(match[4])
+    else:
         return None
-    equal = left.lower() == right.lower()
     return equal if match[2] == "==" else not equal
 
 
