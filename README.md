@@ -63,24 +63,26 @@ The local inspector inventories Python and Node manifests and lockfiles. For PEP
 
 **GitHub Actions.** The inspector reads both YAML extensions, event names, job IDs and names, runner labels, job dependencies, conditions, run defaults, environment scopes and ordered action/run steps. JSON inspection includes safe step IDs, recognised command types and direct references to known step IDs in supported expression fields. Display names and raw expressions stay private.
 
-The inspector resolves boolean literals and simple step conditions such as `matrix.arch != 'ppc64le'` for ASCII string values. A false guard excludes the job or step from the comparison. For an unresolved guard, a difference remains potential and a match remains unknown. Inventory JSON lists excluded steps and unresolved step conditions per variant. Job-level conditions are interpreted before matrix expansion, without matrix values.
+The inspector resolves boolean literals and simple step conditions such as `matrix.arch != 'ppc64le'` for ASCII string values, plus integer literals compared with numeric values and boolean literals compared with booleans. A false guard excludes the job or step from the comparison. For an unresolved guard, a difference remains potential and a match remains unknown. Inventory JSON lists excluded steps and unresolved step conditions per variant. A guard can also reference a direct object field such as `matrix.target.experimental`. Job-level conditions are interpreted before matrix expansion, without matrix values.
 
 | Declaration | Interpretation |
 | --- | --- |
 | `runs-on` | Recognised Ubuntu, Windows and macOS labels give an OS family. A moving label leaves the image release open. Self-hosted, custom label sets and runner groups have unknown machine properties. A container keeps its execution environment separate from its host. |
-| `strategy.matrix` | Scalar axes, Cartesian products, partial exclusions and ordered inclusions. Includes can extend surviving original combinations or create an additional variant. |
+| `strategy.matrix` | Scalar axes and one-level objects with scalar fields, Cartesian products, partial exclusions and ordered inclusions. Includes can extend surviving original combinations or create an additional variant. |
 | `actions/setup-python` | Quoted numeric major, minor and patch selectors or a direct matrix reference. Each setup step has its own finding. |
 | `defaults.run`, `shell`, `working-directory` | Workflow defaults, job overrides and step overrides. An unnamed hosted Windows shell resolves to pwsh, a container default to sh. An unnamed Unix shell remains unknown because it permits fallback. Portable project-relative directory declarations are comparable. |
 | `env` | Names and local presence only. Each finding cites the first applicable declaration, favouring a step with a satisfied guard. Dynamic environment mappings are marked in the report. |
 | `uses`, `run` | Recognised action boundaries and a small set of whole commands. Reusable workflows and opaque actions remain visible. Arbitrary scripts stay private. |
 
-Recognised commands are `pytest`, `python -m pytest`, `uv run pytest`, `uv sync`, `npm ci`, `pip install -r requirements.txt`, `python -m pip install -r requirements.txt` and `python -m pip install -e .`. CIParity compares invocations when their purpose matches. Extra flags, pipelines and multiline scripts require manual inspection.
+Recognised commands are `pytest`, `python -m pytest`, `uv run pytest`, `uv run python -m pytest`, `uv sync`, `npm ci`, `pip install -r requirements.txt`, `python -m pip install -r requirements.txt` and `python -m pip install -e .`. Both pip forms also recognise `requirements-dev.txt`. CIParity compares invocations when their purpose matches. Common standalone pytest flags such as `-q`, `-x` and `--collect-only` are recognised. Conventional relative test targets are compared and withheld from output. Other flags, pipelines and multiline scripts require manual inspection. The comparison flags isolated test-like lines in multiline steps as review hints.
 
 With `--local-command`, the local shell and directory apply only to recognised CI invocations of the same purpose. Without a local command they supply a baseline for each run step.
 
-The version recogniser deliberately requires quoted string selectors. Numeric YAML values can lose precision, for example an unquoted `3.10`. Only an entire `${{ matrix.axis }}` expression resolves. Nested object axes, expressions that compute matrices, arbitrary expression evaluation, action expansion, Docker image inspection, installed dependency resolution, CI logs and observed runtime data are outside version 0.1.
+The version recogniser deliberately requires quoted string selectors. Numeric YAML values can lose precision, for example an unquoted `3.10`. Only an entire `${{ matrix.axis }}` or `${{ matrix.axis.field }}` string reference resolves. Deeper objects, expressions that compute matrices, arbitrary expression evaluation, action expansion, Docker image inspection, installed dependency resolution, CI logs and observed runtime data are outside version 0.1.
 
 ## Reading a report
+
+Text comparisons show the selected runner and the source of each effective shell declaration.
 
 JSON has the top-level fields `schema_version`, `tool_version`, `kind` and `data`. A comparison includes its workflow, job, one-based variant, runner declaration, notes, counts and ordered findings. Finding IDs are stable within a given workflow revision and variant. `null` represents unavailable evidence. There are no timestamps or generated UUIDs. Identical inputs and observations produce the same report.
 

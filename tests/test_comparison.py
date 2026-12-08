@@ -188,3 +188,57 @@ jobs:
     job.condition = False
     assert compare(local, wf, job, 2, ctx).findings == []
     assert ci_view(wf)["jobs"][0]["variants"][1]["python_selectors"] == []
+
+
+@pytest.mark.parametrize(
+    "command, expected",
+    [
+        ("python -m pytest -q --strict-markers", "python -m pytest -q --strict-markers"),
+        ("pytest -q && echo secret", None),
+        ("pytest\n-q", None),
+        ("python -m pip install -r requirements-dev.txt", "pip requirements-dev.txt"),
+        ("uv run python -m pytest -x", "uv run python -m pytest -x"),
+    ],
+)
+def test_static_pytest_flags(command, expected):
+    from ciparity.semantics import command_kind
+
+    result = command_kind(command)
+    assert (result[0] if result else None) == expected
+
+
+def test_pytest_targets_are_redacted():
+    from ciparity.semantics import command_kind
+
+    assert command_kind("pytest -q tests/private/test_feature.py::test_one") == (
+        "pytest -q <test target>",
+        "test",
+        "pytest",
+    )
+    assert command_kind("pytest https://example.org/test_feature.py") is None
+
+
+@pytest.mark.parametrize(
+    "expression, value, expected",
+    [
+        ("matrix.value == 3", 3, True),
+        ("matrix.value == true", True, True),
+        ("matrix.value != false", True, True),
+        ("matrix.value == true", 1, None),
+        ("matrix.value != -2", -2, False),
+        ("matrix.value == 1", True, None),
+        ("matrix.value == 3", "3", None),
+    ],
+)
+def test_typed_matrix_conditions(expression, value, expected):
+    from ciparity.semantics import condition_value
+
+    assert condition_value(expression, {"value": value}) is expected
+
+
+def test_matrix_object_field_condition():
+    from ciparity.semantics import condition_value
+
+    variant = {"target": {"experimental": True}}
+    assert condition_value("matrix.target.experimental == false", variant) is False
+    assert condition_value("matrix.target.missing == false", variant) is None

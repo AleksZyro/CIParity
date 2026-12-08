@@ -7,7 +7,7 @@ from typing import Any
 from packaging.version import InvalidVersion, Version
 
 from .local import SHELLS
-from .matrix import resolve
+from .matrix import MATRIX_PATH, matrix_property, resolve
 from .models import CIEnvironment, Job, Status, Step
 
 # Explicit recognisers avoid treating a custom runner label as a hosted platform.
@@ -20,19 +20,30 @@ RUNNERS = {f"{prefix}-{tag}": family for prefix, (family, tags) in HOSTED.items(
 RUNNERS.update({f"ubuntu-{tag}-arm": "Linux" for tag in ("22.04", "24.04", "26.04")})
 RUNNERS["windows-11-arm"] = "Windows"
 VERSION = re.compile(r"(?:0|[1-9][0-9]?)(?:\.(?:0|[1-9][0-9]?)){0,2}")
-MATRIX_CONDITION = re.compile(r"matrix\.([A-Za-z_][\w-]*)\s*(==|!=)\s*'([^']*)'", re.ASCII)
+MATRIX_CONDITION = re.compile(
+    rf"matrix\.({MATRIX_PATH})\s*(==|!=)\s*(?:'([^']*)'|(-?(?:0|[1-9][0-9]{{0,17}}))|(true|false))",
+    re.ASCII,
+)
 COMMANDS = {
     "pytest": ("pytest", "test", "pytest"),
     "python -m pytest": ("python -m pytest", "test", "python"),
     "python -m pip install -r requirements.txt": ("pip requirements.txt", "install", "python"),
+    "python -m pip install -r requirements-dev.txt": (
+        "pip requirements-dev.txt",
+        "install",
+        "python",
+    ),
+    "pip install -r requirements-dev.txt": ("pip requirements-dev.txt", "install", "pip"),
     "pip install -r requirements.txt": ("pip requirements.txt", "install", "pip"),
     "python -m pip install -e .": ("pip editable project", "install", "python"),
     "uv sync": ("uv sync", "install", "uv"),
+    "uv run python -m pytest": ("uv run python -m pytest", "test", "uv"),
     "uv run pytest": ("uv run pytest", "test", "uv"),
     "npm ci": ("npm ci", "install", "npm"),
 }
 MANIFESTS = {
     "pip requirements.txt": ("requirements.txt",),
+    "pip requirements-dev.txt": ("requirements-dev.txt",),
     "uv sync": ("pyproject.toml",),
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),
@@ -75,11 +86,15 @@ def condition_value(condition: str | bool | None, variant: dict[str, Any]) -> bo
     match = MATRIX_CONDITION.fullmatch(expression)
     if not match:
         return None
-    left = variant.get(match[1])
-    right = match[3]
-    if not isinstance(left, str) or not (left.isascii() and right.isascii()):
+    left = matrix_property(variant, match[1])
+    if match[3] is not None and isinstance(left, str) and left.isascii() and match[3].isascii():
+        equal = left.lower() == match[3].lower()
+    elif match[4] is not None and type(left) in (int, float):
+        equal = left == int(match[4])
+    elif match[5] is not None and isinstance(left, bool):
+        equal = left is (match[5] == "true")
+    else:
         return None
-    equal = left.lower() == right.lower()
     return equal if match[2] == "==" else not equal
 
 
@@ -132,5 +147,45 @@ def portable_directory(value: str | None) -> str | None:
     return path.as_posix()
 
 
+PYTEST_FLAGS = {
+    "-q",
+    "--quiet",
+    "-v",
+    "--verbose",
+    "-vv",
+    "-x",
+    "--exitfirst",
+    "--collect-only",
+    "--strict-markers",
+    "--disable-warnings",
+}
+
+
+TEST_TARGET = re.compile(
+    r"(?:tests?(?:/[A-Za-z0-9_-]+)*/?|(?:[A-Za-z0-9_-]+/)*test_"
+    r"[A-Za-z0-9_-]+\.py)(?:::[A-Za-z_][A-Za-z0-9_]*){0,2}"
+)
+
+
 def command_kind(command: str | None) -> tuple[str, str, str] | None:
-    return COMMANDS.get(command.strip()) if command else None
+    if not command:
+        return None
+    command = command.strip(" \t")
+    if command in COMMANDS:
+        return COMMANDS[command]
+    if not re.fullmatch(r"[\x20-\x7e\t]+", command):
+        return None
+    tokens = command.split()
+    for prefix, (label, purpose, tool) in COMMANDS.items():
+        if purpose != "test":
+            continue
+        parts = prefix.split()
+        args = tokens[len(parts) :]
+        if (
+            tokens[: len(parts)] == parts
+            and args
+            and all(arg in PYTEST_FLAGS or TEST_TARGET.fullmatch(arg) for arg in args)
+        ):
+            public_args = [arg if arg in PYTEST_FLAGS else "<test target>" for arg in args]
+            return (" ".join([label, *public_args]), purpose, tool)
+    return None

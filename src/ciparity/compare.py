@@ -51,8 +51,15 @@ def select_job(workflows: list[Workflow], job_id: str | None) -> tuple[Workflow,
         return matches[0]
     if not matches:
         raise InputError("No matching job. Run 'ciparity inspect ci' to list job IDs.")
-    choices = ", ".join(f"{wf.path} / {job.id}" for wf, job in matches[:12])
-    raise InputError(f"Ambiguous job. Select --workflow and --job. Choices: {choices}.")
+    choices = "\n".join(
+        f'  --workflow "{wf.path}" --job {job.id}'
+        if all(ch.isalnum() or ch in " /._-" for ch in wf.path)
+        else f"  workflow {wf.path!r}, job {job.id}"
+        for wf, job in matches[:12]
+    )
+    remaining = len(matches) - min(len(matches), 12)
+    more = f"\n  ({remaining} more; run 'ciparity inspect ci')" if remaining else ""
+    raise InputError(f"Ambiguous job. Select one of:\n{choices}{more}")
 
 
 def select_variant(job: Job, number: int | None) -> tuple[int, dict[str, Any]]:
@@ -75,12 +82,15 @@ def compare_values(left: str | None, right: str | None) -> Status:
     return Status.MATCH if left == right else Status.DIFFERENCE
 
 
+DEFAULT_CONTEXT = LocalContext()
+
+
 def compare(
     local: LocalEnvironment,
     workflow: Workflow,
     job: Job,
     number: int | None,
-    context: LocalContext = LocalContext(),
+    context: LocalContext = DEFAULT_CONTEXT,
 ) -> Report:
     context.validate()
     index, variant = select_variant(job, number)
@@ -245,6 +255,18 @@ def compare(
         if step.command is None:
             continue
         cmd = command_kind(step.command)
+        if (
+            cmd is None
+            and len(step.command.strip().splitlines()) > 1
+            and any(
+                (line_command := command_kind(line)) is not None and line_command[1] == "test"
+                for line in step.command.strip().splitlines()
+            )
+        ):
+            notes.append(
+                f"Step {step.number} contains a line resembling a test command. "
+                "Review the complete script manually."
+            )
         same_purpose = cmd is not None and local_command is not None and cmd[1] == local_command[1]
         local_scope = local_command is None or same_purpose
         shell = shell_for(step, ci, variant)
@@ -254,7 +276,7 @@ def compare(
             "Run shell",
             declared(context.shell if local_scope else None, "--local-shell"),
             shell,
-            loc,
+            f"{loc} ({step.shell_source})",
             "Uses the effective run defaults and step override.",
             "Quoting and expansion vary by shell.",
             "Check the shell used to start the local command.",
@@ -296,10 +318,16 @@ def compare(
             "command",
             "Command invocation",
             declared(
-                context.command.strip() if context.command and local_command else None,
+                (
+                    context.command.strip()
+                    if context.command and local_command and local_command[1] != "test"
+                    else local_command[0]
+                    if local_command
+                    else None
+                ),
                 "--local-command",
             ),
-            step.command.strip() if cmd else None,
+            step.command.strip() if cmd and cmd[1] != "test" else cmd[0] if cmd else None,
             loc,
             "Only whole recognised invocations with the same purpose are compared.",
             "Different launchers can select different environments.",
