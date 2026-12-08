@@ -51,8 +51,15 @@ def select_job(workflows: list[Workflow], job_id: str | None) -> tuple[Workflow,
         return matches[0]
     if not matches:
         raise InputError("No matching job. Run 'ciparity inspect ci' to list job IDs.")
-    choices = ", ".join(f"{wf.path} / {job.id}" for wf, job in matches[:12])
-    raise InputError(f"Ambiguous job. Select --workflow and --job. Choices: {choices}.")
+    choices = "\n".join(
+        f'  --workflow "{wf.path}" --job {job.id}'
+        if all(ch.isalnum() or ch in " /._-" for ch in wf.path)
+        else f"  workflow {wf.path!r}, job {job.id}"
+        for wf, job in matches[:12]
+    )
+    remaining = len(matches) - min(len(matches), 12)
+    more = f"\n  ({remaining} more; run 'ciparity inspect ci')" if remaining else ""
+    raise InputError(f"Ambiguous job. Select one of:\n{choices}{more}")
 
 
 def select_variant(job: Job, number: int | None) -> tuple[int, dict[str, Any]]:
