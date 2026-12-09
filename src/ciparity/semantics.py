@@ -36,17 +36,35 @@ COMMANDS = {
     "pip install -r requirements-dev.txt": ("pip requirements-dev.txt", "install", "pip"),
     "pip install -r requirements.txt": ("pip requirements.txt", "install", "pip"),
     "python -m pip install -e .": ("pip editable project", "install", "python"),
+    'python -m pip install -e ".[dev]"': (
+        "pip editable project with dev extra",
+        "install",
+        "python",
+    ),
+    "python -m pip install -e '.[dev]'": (
+        "pip editable project with dev extra",
+        "install",
+        "python",
+    ),
     "uv sync": ("uv sync", "install", "uv"),
+    "uv sync --locked": ("uv sync --locked", "install", "uv"),
+    "uv sync --frozen": ("uv sync --frozen", "install", "uv"),
     "uv run python -m pytest": ("uv run python -m pytest", "test", "uv"),
     "uv run pytest": ("uv run pytest", "test", "uv"),
     "npm ci": ("npm ci", "install", "npm"),
+    "npm test": ("npm test", "test", "npm"),
+    "python -m unittest": ("python -m unittest", "test", "python"),
+    "python -m unittest discover": ("python -m unittest discover", "test", "python"),
 }
 MANIFESTS = {
     "pip requirements.txt": ("requirements.txt",),
     "pip requirements-dev.txt": ("requirements-dev.txt",),
     "uv sync": ("pyproject.toml",),
+    "uv sync --locked": ("uv.lock",),
+    "uv sync --frozen": ("uv.lock",),
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),
+    "pip editable project with dev extra": ("pyproject.toml", "setup.py", "setup.cfg"),
 }
 
 
@@ -122,6 +140,8 @@ def compare_python(local: str | None, selector: str | None) -> Status:
         actual, requested = Version(local), Version(selector)
     except InvalidVersion:
         return Status.UNKNOWN
+    if actual.epoch:
+        return Status.UNKNOWN
     if actual.release[: len(requested.release)] != requested.release:
         return Status.DIFFERENCE
     if actual.is_prerelease or actual.is_devrelease or actual.is_postrelease or actual.local:
@@ -133,6 +153,9 @@ def action_kind(uses: str | None) -> str | None:
     if not uses:
         return None
     action, sep, ref = uses.partition("@")
+    if not action.isascii():
+        return "opaque action"
+    action = action.lower()
     if sep and ref and action in {"actions/setup-python", "actions/checkout", "actions/setup-node"}:
         return action
     return "opaque action"
@@ -170,14 +193,14 @@ TEST_TARGET = re.compile(
 def command_kind(command: str | None) -> tuple[str, str, str] | None:
     if not command:
         return None
-    command = command.strip(" \t")
+    command = command.strip(" \t\r\n")
     if command in COMMANDS:
         return COMMANDS[command]
     if not re.fullmatch(r"[\x20-\x7e\t]+", command):
         return None
     tokens = command.split()
     for prefix, (label, purpose, tool) in COMMANDS.items():
-        if purpose != "test":
+        if tool not in {"pytest", "python", "uv"} or "pytest" not in prefix.split():
             continue
         parts = prefix.split()
         args = tokens[len(parts) :]

@@ -23,6 +23,8 @@ def expand(matrix: Any) -> list[dict[str, Any]]:
         raise Unsupported("Matrix exceeds the 16-axis limit.")
 
     def scalar(value: Any) -> bool:
+        if isinstance(value, float) and not math.isfinite(value):
+            return False
         return type(value) in (bool, int, float, str) and not (
             isinstance(value, str) and ("${{" in value or len(value) > 256)
         )

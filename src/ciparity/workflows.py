@@ -136,6 +136,8 @@ def parse_workflow(source: str, path: str) -> Workflow:
         triggers = trigger
     else:
         raise InputError("Expected an event in the workflow 'on' field.")
+    if not triggers or any(not event.strip() for event in triggers):
+        raise InputError("Expected a non-empty event name in the workflow 'on' field.")
     entries = mapping(doc.get("jobs"), "jobs")
     if not entries:
         raise InputError("Workflow must declare at least one job.")

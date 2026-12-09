@@ -105,14 +105,16 @@ def ci_view(workflow: Workflow) -> dict[str, Any]:
                             n for n, permitted in guards.items() if permitted is None
                         ],
                         "python_selectors": [
-                            python_selector(s, variant) if guards[s.number] is True else None
+                            python_selector(s, variant)
+                            if job_guard is True and guards[s.number] is True
+                            else None
                             for s in active
                             if action_kind(s.uses) == "actions/setup-python"
                         ],
                         "run_shells": sorted(
                             {
                                 (shell_for(s, ci, variant) or "unknown")
-                                if guards[s.number] is True
+                                if job_guard is True and guards[s.number] is True
                                 else "unknown"
                                 for s in active
                                 if s.command is not None
