@@ -111,3 +111,24 @@ def test_python_selector_never_treats_version_epochs_as_interpreter_releases(
     from ciparity.semantics import compare_python
 
     assert compare_python(local, requested).value == status
+
+
+@pytest.mark.parametrize("number", [float("inf"), float("-inf"), float("nan")])
+def test_non_finite_matrix_values_are_unsupported(number):
+    from ciparity.matrix import expand
+    from ciparity.models import Unsupported
+
+    for matrix in (
+        {"value": [number]},
+        {"value": [{"nested": number}]},
+        {"value": [1.5], "include": [{"value": number}]},
+        {"value": [1.5], "exclude": [{"value": number}]},
+    ):
+        with pytest.raises(Unsupported):
+            expand(matrix)
+
+
+def test_finite_decimal_matrix_value_is_retained():
+    from ciparity.matrix import expand
+
+    assert expand({"value": [0.5]}) == [{"value": 0.5}]
