@@ -23,3 +23,20 @@ def test_dev_extra_install_is_classified(quote):
 
 def test_unrecognised_editable_source_stays_opaque():
     assert command_kind('python -m pip install -e "somewhere[dev]"') is None
+
+
+@pytest.mark.parametrize(
+    ("command", "tool"),
+    [
+        ("npm test", "npm"),
+        ("python -m unittest", "python"),
+        ("python -m unittest discover", "python"),
+    ],
+)
+def test_additional_static_test_invocations(command, tool):
+    assert command_kind(command) == (command, "test", tool)
+
+
+@pytest.mark.parametrize("command", ["npm test -- -q", "python -m unittest tests"])
+def test_non_pytest_invocations_do_not_use_pytest_argument_rules(command):
+    assert command_kind(command) is None

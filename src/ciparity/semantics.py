@@ -50,6 +50,9 @@ COMMANDS = {
     "uv run python -m pytest": ("uv run python -m pytest", "test", "uv"),
     "uv run pytest": ("uv run pytest", "test", "uv"),
     "npm ci": ("npm ci", "install", "npm"),
+    "npm test": ("npm test", "test", "npm"),
+    "python -m unittest": ("python -m unittest", "test", "python"),
+    "python -m unittest discover": ("python -m unittest discover", "test", "python"),
 }
 MANIFESTS = {
     "pip requirements.txt": ("requirements.txt",),
@@ -188,7 +191,7 @@ def command_kind(command: str | None) -> tuple[str, str, str] | None:
         return None
     tokens = command.split()
     for prefix, (label, purpose, tool) in COMMANDS.items():
-        if purpose != "test":
+        if tool not in {"pytest", "python", "uv"} or "pytest" not in prefix.split():
             continue
         parts = prefix.split()
         args = tokens[len(parts) :]
