@@ -132,3 +132,18 @@ def test_finite_decimal_matrix_value_is_retained():
     from ciparity.matrix import expand
 
     assert expand({"value": [0.5]}) == [{"value": 0.5}]
+
+
+@pytest.mark.parametrize("flag", ["--locked", "--frozen"])
+def test_uv_install_modes_check_for_the_lockfile(flag):
+    from ciparity.semantics import MANIFESTS
+
+    command = f"uv sync {flag}"
+    assert command_kind(command) == (command, "install", "uv")
+    assert MANIFESTS[command] == ("uv.lock",)
+
+
+def test_unlocked_uv_install_checks_project_metadata():
+    from ciparity.semantics import MANIFESTS
+
+    assert MANIFESTS["uv sync"] == ("pyproject.toml",)
