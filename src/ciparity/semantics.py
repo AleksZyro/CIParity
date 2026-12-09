@@ -147,6 +147,9 @@ def action_kind(uses: str | None) -> str | None:
     if not uses:
         return None
     action, sep, ref = uses.partition("@")
+    if not action.isascii():
+        return "opaque action"
+    action = action.lower()
     if sep and ref and action in {"actions/setup-python", "actions/checkout", "actions/setup-node"}:
         return action
     return "opaque action"

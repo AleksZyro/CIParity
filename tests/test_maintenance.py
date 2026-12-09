@@ -40,3 +40,19 @@ def test_additional_static_test_invocations(command, tool):
 @pytest.mark.parametrize("command", ["npm test -- -q", "python -m unittest tests"])
 def test_non_pytest_invocations_do_not_use_pytest_argument_rules(command):
     assert command_kind(command) is None
+
+
+@pytest.mark.parametrize(
+    ("uses", "kind"),
+    [
+        ("Actions/Setup-Python@v6", "actions/setup-python"),
+        ("ACTIONS/checkout@v4", "actions/checkout"),
+        ("actions/setup-node@", "opaque action"),
+        ("other/setup-python@v6", "opaque action"),
+        ("actionſ/checkout@v4", "opaque action"),
+    ],
+)
+def test_action_names_are_canonicalised_only_for_allowlisted_ascii(uses, kind):
+    from ciparity.semantics import action_kind
+
+    assert action_kind(uses) == kind
