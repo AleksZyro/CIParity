@@ -147,3 +147,27 @@ def test_unlocked_uv_install_checks_project_metadata():
     from ciparity.semantics import MANIFESTS
 
     assert MANIFESTS["uv sync"] == ("pyproject.toml",)
+
+
+def test_unresolved_job_guard_keeps_runtime_choices_unknown():
+    from ciparity.reporting import ci_view
+    from ciparity.workflows import parse_workflow
+
+    workflow = parse_workflow(
+        """
+on: push
+jobs:
+  test:
+    if: github.event_name == 'push'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-python@v6
+        with: {python-version: '3.12'}
+      - run: python -m pytest
+""",
+        "ci.yml",
+    )
+    row = ci_view(workflow)["jobs"][0]["variants"][0]
+    assert row["job_condition"] is None
+    assert row["python_selectors"] == [None]
+    assert row["run_shells"] == ["unknown"]
