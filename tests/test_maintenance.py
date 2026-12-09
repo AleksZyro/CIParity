@@ -94,3 +94,20 @@ def test_invalid_dynamic_metadata_is_reported_as_invalid(tmp_path, declaration):
 
     (tmp_path / "pyproject.toml").write_text("[project]\n" + declaration, encoding="utf-8")
     assert project_metadata(tmp_path, "3.11.0").state == "invalid"
+
+
+@pytest.mark.parametrize(
+    ("local", "requested", "status"),
+    [
+        ("1!3.12.1", "3.12", "unknown"),
+        ("1!3.11.1", "3.12", "unknown"),
+        ("0!3.12.1", "3.12", "confirmed_match"),
+        ("3.11.1", "3.12", "confirmed_mismatch"),
+    ],
+)
+def test_python_selector_never_treats_version_epochs_as_interpreter_releases(
+    local, requested, status
+):
+    from ciparity.semantics import compare_python
+
+    assert compare_python(local, requested).value == status

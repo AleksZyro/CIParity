@@ -136,6 +136,8 @@ def compare_python(local: str | None, selector: str | None) -> Status:
         actual, requested = Version(local), Version(selector)
     except InvalidVersion:
         return Status.UNKNOWN
+    if actual.epoch:
+        return Status.UNKNOWN
     if actual.release[: len(requested.release)] != requested.release:
         return Status.DIFFERENCE
     if actual.is_prerelease or actual.is_devrelease or actual.is_postrelease or actual.local:
