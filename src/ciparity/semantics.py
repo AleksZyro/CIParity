@@ -170,7 +170,7 @@ TEST_TARGET = re.compile(
 def command_kind(command: str | None) -> tuple[str, str, str] | None:
     if not command:
         return None
-    command = command.strip(" \t")
+    command = command.strip(" \t\r\n")
     if command in COMMANDS:
         return COMMANDS[command]
     if not re.fullmatch(r"[\x20-\x7e\t]+", command):
