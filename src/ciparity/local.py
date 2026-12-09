@@ -136,6 +136,12 @@ def project_metadata(root: Path, project_python: str | None) -> ProjectMetadata:
         deps = project.get("dependencies", [])
         if not isinstance(dynamic, list) or not isinstance(deps, list):
             return ProjectMetadata("invalid")
+        if any(not isinstance(field, str) for field in dynamic) or len(set(dynamic)) != len(
+            dynamic
+        ):
+            return ProjectMetadata("invalid")
+        if any(field in project for field in dynamic):
+            return ProjectMetadata("invalid")
         if len(deps) > 1000:
             return ProjectMetadata("unavailable")
         for requirement in deps:

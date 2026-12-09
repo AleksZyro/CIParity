@@ -78,3 +78,19 @@ def test_workflow_accepts_multiple_named_events():
         "ci.yml",
     )
     assert workflow.triggers == ["push", "pull_request"]
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "dynamic = [1]",
+        'dynamic = ["dependencies", "dependencies"]',
+        'dynamic = ["dependencies"]\ndependencies = []',
+        'dynamic = ["requires-python"]\nrequires-python = ">=3.11"',
+    ],
+)
+def test_invalid_dynamic_metadata_is_reported_as_invalid(tmp_path, declaration):
+    from ciparity.local import project_metadata
+
+    (tmp_path / "pyproject.toml").write_text("[project]\n" + declaration, encoding="utf-8")
+    assert project_metadata(tmp_path, "3.11.0").state == "invalid"
