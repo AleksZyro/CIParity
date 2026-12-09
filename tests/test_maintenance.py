@@ -56,3 +56,25 @@ def test_action_names_are_canonicalised_only_for_allowlisted_ascii(uses, kind):
     from ciparity.semantics import action_kind
 
     assert action_kind(uses) == kind
+
+
+@pytest.mark.parametrize("events", ["[]", "{}", "''", "['push', ' ']"])
+def test_workflow_requires_non_empty_events(events):
+    from ciparity.models import InputError
+    from ciparity.workflows import parse_workflow
+
+    with pytest.raises(InputError, match="non-empty event"):
+        parse_workflow(
+            f"on: {events}\njobs: {{test: {{runs-on: ubuntu-latest, steps: [{{run: pytest}}]}}}}",
+            "ci.yml",
+        )
+
+
+def test_workflow_accepts_multiple_named_events():
+    from ciparity.workflows import parse_workflow
+
+    workflow = parse_workflow(
+        "on: [push, pull_request]\njobs: {test: {runs-on: ubuntu-latest, steps: [{run: pytest}]}}",
+        "ci.yml",
+    )
+    assert workflow.triggers == ["push", "pull_request"]
