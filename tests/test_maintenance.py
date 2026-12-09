@@ -13,3 +13,13 @@ def test_single_command_with_block_whitespace(source):
 
 def test_block_with_two_commands_remains_unclassified():
     assert command_kind("python -m pytest\npython -m mypy\n") is None
+
+
+@pytest.mark.parametrize("quote", ["'", '"'])
+def test_dev_extra_install_is_classified(quote):
+    command = f"python -m pip install -e {quote}.[dev]{quote}"
+    assert command_kind(command) == ("pip editable project with dev extra", "install", "python")
+
+
+def test_unrecognised_editable_source_stays_opaque():
+    assert command_kind('python -m pip install -e "somewhere[dev]"') is None

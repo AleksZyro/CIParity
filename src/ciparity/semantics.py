@@ -36,6 +36,16 @@ COMMANDS = {
     "pip install -r requirements-dev.txt": ("pip requirements-dev.txt", "install", "pip"),
     "pip install -r requirements.txt": ("pip requirements.txt", "install", "pip"),
     "python -m pip install -e .": ("pip editable project", "install", "python"),
+    'python -m pip install -e ".[dev]"': (
+        "pip editable project with dev extra",
+        "install",
+        "python",
+    ),
+    "python -m pip install -e '.[dev]'": (
+        "pip editable project with dev extra",
+        "install",
+        "python",
+    ),
     "uv sync": ("uv sync", "install", "uv"),
     "uv run python -m pytest": ("uv run python -m pytest", "test", "uv"),
     "uv run pytest": ("uv run pytest", "test", "uv"),
@@ -47,6 +57,7 @@ MANIFESTS = {
     "uv sync": ("pyproject.toml",),
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),
+    "pip editable project with dev extra": ("pyproject.toml", "setup.py", "setup.cfg"),
 }
 
 
