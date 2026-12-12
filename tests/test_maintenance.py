@@ -31,6 +31,8 @@ def test_unrecognised_editable_source_stays_opaque():
         ("npm test", "npm"),
         ("python -m unittest", "python"),
         ("python -m unittest discover", "python"),
+        ("poetry run pytest", "poetry"),
+        ("poetry run python -m pytest -q", "poetry"),
     ],
 )
 def test_additional_static_test_invocations(command, tool):
@@ -147,6 +149,13 @@ def test_unlocked_uv_install_checks_project_metadata():
     from ciparity.semantics import MANIFESTS
 
     assert MANIFESTS["uv sync"] == ("pyproject.toml",)
+
+
+def test_poetry_install_checks_both_conventional_project_files():
+    from ciparity.semantics import MANIFESTS
+
+    assert command_kind("poetry install") == ("poetry install", "install", "poetry")
+    assert MANIFESTS["poetry install"] == ("pyproject.toml", "poetry.lock")
 
 
 def test_unresolved_job_guard_keeps_runtime_choices_unknown():
