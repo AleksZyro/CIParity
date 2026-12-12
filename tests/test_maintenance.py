@@ -65,6 +65,9 @@ def test_unrecognised_editable_source_stays_opaque():
         ("pnpm run test", "pnpm"),
         ("yarn test", "yarn"),
         ("yarn run test", "yarn"),
+        ("nox -s tests", "nox"),
+        ("tox -e py", "tox"),
+        ("tox run -e py", "tox"),
     ],
 )
 def test_additional_static_test_invocations(command, tool):
@@ -225,6 +228,10 @@ def test_package_manager_install_modes_report_their_input_files(command, expecte
         "yarn install": "yarn",
         "yarn install --immutable": "yarn",
         "yarn install --frozen-lockfile": "yarn",
+        "nox -s test": "nox",
+        "nox -s tests": "nox",
+        "tox -e py": "tox",
+        "tox run -e py": "tox",
     }.get(command, "pnpm")
     assert command_kind(command) == (command, "install", tool)
     assert MANIFESTS[command] == expected_files

@@ -79,6 +79,10 @@ COMMANDS = {
     "yarn run test": ("yarn run test", "test", "yarn"),
     "python -m unittest": ("python -m unittest", "test", "python"),
     "python -m unittest discover": ("python -m unittest discover", "test", "python"),
+    "nox -s test": ("nox -s test", "test", "nox"),
+    "nox -s tests": ("nox -s tests", "test", "nox"),
+    "tox -e py": ("tox -e py", "test", "tox"),
+    "tox run -e py": ("tox run -e py", "test", "tox"),
 }
 MANIFESTS = {
     "pip requirements.txt": ("requirements.txt",),
@@ -96,6 +100,10 @@ MANIFESTS = {
     "yarn install": ("yarn.lock",),
     "yarn install --immutable": ("yarn.lock",),
     "yarn install --frozen-lockfile": ("yarn.lock",),
+    "nox -s test": ("noxfile.py", "pyproject.toml"),
+    "nox -s tests": ("noxfile.py", "pyproject.toml"),
+    "tox -e py": ("tox.ini", "tox.toml", "pyproject.toml"),
+    "tox run -e py": ("tox.ini", "tox.toml", "pyproject.toml"),
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),
     "pip editable project with dev extra": ("pyproject.toml", "setup.py", "setup.cfg"),
