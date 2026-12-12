@@ -19,6 +19,12 @@ def test_block_with_two_commands_remains_unclassified():
 def test_dev_extra_install_is_classified(quote):
     command = f"python -m pip install -e {quote}.[dev]{quote}"
     assert command_kind(command) == ("pip editable project with dev extra", "install", "python")
+    command = f"pip install -e {quote}.[dev]{quote}"
+    assert command_kind(command) == ("pip editable project with dev extra", "install", "pip")
+
+
+def test_bare_pip_editable_install_is_classified():
+    assert command_kind("pip install -e .") == ("pip editable project", "install", "pip")
 
 
 def test_unrecognised_editable_source_stays_opaque():

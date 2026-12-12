@@ -36,6 +36,9 @@ COMMANDS = {
     "pip install -r requirements-dev.txt": ("pip requirements-dev.txt", "install", "pip"),
     "pip install -r requirements.txt": ("pip requirements.txt", "install", "pip"),
     "python -m pip install -e .": ("pip editable project", "install", "python"),
+    "pip install -e .": ("pip editable project", "install", "pip"),
+    'pip install -e ".[dev]"': ("pip editable project with dev extra", "install", "pip"),
+    "pip install -e '.[dev]'": ("pip editable project with dev extra", "install", "pip"),
     'python -m pip install -e ".[dev]"': (
         "pip editable project with dev extra",
         "install",
