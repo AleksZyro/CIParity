@@ -55,12 +55,16 @@ COMMANDS = {
     "poetry install": ("poetry install", "install", "poetry"),
     "pdm install": ("pdm install", "install", "pdm"),
     "pdm sync": ("pdm sync", "install", "pdm"),
+    "pipenv install": ("pipenv install", "install", "pipenv"),
+    "pipenv sync": ("pipenv sync", "install", "pipenv"),
     "uv run python -m pytest": ("uv run python -m pytest", "test", "uv"),
     "uv run pytest": ("uv run pytest", "test", "uv"),
     "poetry run python -m pytest": ("poetry run python -m pytest", "test", "poetry"),
     "poetry run pytest": ("poetry run pytest", "test", "poetry"),
     "pdm run python -m pytest": ("pdm run python -m pytest", "test", "pdm"),
     "pdm run pytest": ("pdm run pytest", "test", "pdm"),
+    "pipenv run python -m pytest": ("pipenv run python -m pytest", "test", "pipenv"),
+    "pipenv run pytest": ("pipenv run pytest", "test", "pipenv"),
     "npm ci": ("npm ci", "install", "npm"),
     "npm test": ("npm test", "test", "npm"),
     "npm run test": ("npm run test", "test", "npm"),
@@ -76,6 +80,8 @@ MANIFESTS = {
     "poetry install": ("pyproject.toml", "poetry.lock"),
     "pdm install": ("pyproject.toml", "pdm.lock"),
     "pdm sync": ("pdm.lock",),
+    "pipenv install": ("Pipfile", "Pipfile.lock"),
+    "pipenv sync": ("Pipfile.lock",),
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),
     "pip editable project with dev extra": ("pyproject.toml", "setup.py", "setup.cfg"),
@@ -214,7 +220,7 @@ def command_kind(command: str | None) -> tuple[str, str, str] | None:
         return None
     tokens = command.split()
     for prefix, (label, purpose, tool) in COMMANDS.items():
-        if tool not in {"pytest", "python", "uv", "poetry", "pdm"} or "pytest" not in prefix.split():
+        if tool not in {"pytest", "python", "uv", "poetry", "pdm", "pipenv"} or "pytest" not in prefix.split():
             continue
         parts = prefix.split()
         args = tokens[len(parts) :]

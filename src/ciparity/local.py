@@ -22,6 +22,7 @@ FILES = (
     "uv.lock",
     "pdm.lock",
     "poetry.lock",
+    "Pipfile",
     "Pipfile.lock",
     "package.json",
     "package-lock.json",
@@ -29,7 +30,7 @@ FILES = (
     "setup.py",
     "setup.cfg",
 )
-TOOLS = ("git", "python", "pip", "uv", "poetry", "pdm", "node", "npm", "docker", "pytest")
+TOOLS = ("git", "python", "pip", "uv", "poetry", "pdm", "pipenv", "node", "npm", "docker", "pytest")
 ENV_NAMES = ("CI", "GITHUB_ACTIONS", "VIRTUAL_ENV", "PYTHONPATH")
 SHELLS = {"bash", "sh", "zsh", "fish", "cmd", "pwsh", "powershell", "python"}
 PROBES = {"git": ["--version"], "node": ["--version"], "uv": ["--version"], "docker": ["--version"]}

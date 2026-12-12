@@ -42,6 +42,8 @@ def test_unrecognised_editable_source_stays_opaque():
         ("poetry run python -m pytest -q", "poetry"),
         ("pdm run pytest", "pdm"),
         ("pdm run python -m pytest -q", "pdm"),
+        ("pipenv run pytest", "pipenv"),
+        ("pipenv run python -m pytest -x", "pipenv"),
     ],
 )
 def test_additional_static_test_invocations(command, tool):
@@ -178,6 +180,20 @@ def test_pdm_install_modes_report_their_input_files(command, expected_files):
     from ciparity.semantics import MANIFESTS
 
     assert command_kind(command) == (command, "install", "pdm")
+    assert MANIFESTS[command] == expected_files
+
+
+@pytest.mark.parametrize(
+    ("command", "expected_files"),
+    [
+        ("pipenv install", ("Pipfile", "Pipfile.lock")),
+        ("pipenv sync", ("Pipfile.lock",)),
+    ],
+)
+def test_pipenv_install_modes_report_their_input_files(command, expected_files):
+    from ciparity.semantics import MANIFESTS
+
+    assert command_kind(command) == (command, "install", "pipenv")
     assert MANIFESTS[command] == expected_files
 
 
