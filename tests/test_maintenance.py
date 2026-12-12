@@ -61,6 +61,8 @@ def test_unrecognised_editable_source_stays_opaque():
         ("pdm run python -m pytest -q", "pdm"),
         ("pipenv run pytest", "pipenv"),
         ("pipenv run python -m pytest -x", "pipenv"),
+        ("pnpm test", "pnpm"),
+        ("pnpm run test", "pnpm"),
     ],
 )
 def test_additional_static_test_invocations(command, tool):
@@ -205,12 +207,15 @@ def test_pdm_install_modes_report_their_input_files(command, expected_files):
     [
         ("pipenv install", ("Pipfile", "Pipfile.lock")),
         ("pipenv sync", ("Pipfile.lock",)),
+        ("pnpm install", ("pnpm-lock.yaml",)),
+        ("pnpm install --frozen-lockfile", ("pnpm-lock.yaml",)),
     ],
 )
-def test_pipenv_install_modes_report_their_input_files(command, expected_files):
+def test_package_manager_install_modes_report_their_input_files(command, expected_files):
     from ciparity.semantics import MANIFESTS
 
-    assert command_kind(command) == (command, "install", "pipenv")
+    tool = {"pipenv install": "pipenv", "pipenv sync": "pipenv"}.get(command, "pnpm")
+    assert command_kind(command) == (command, "install", tool)
     assert MANIFESTS[command] == expected_files
 
 
