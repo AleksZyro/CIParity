@@ -185,8 +185,8 @@ PYTEST_FLAGS = {
 
 
 TEST_TARGET = re.compile(
-    r"(?:tests?(?:/[A-Za-z0-9_-]+)*/?|(?:[A-Za-z0-9_-]+/)*test_"
-    r"[A-Za-z0-9_-]+\.py)(?:::[A-Za-z_][A-Za-z0-9_]*){0,2}"
+    r"(?:tests?(?:/[A-Za-z0-9_*?-]+)*/?|(?:[A-Za-z0-9_*?-]+/)*test_"
+    r"[A-Za-z0-9_*?-]+\.py)(?:::[A-Za-z_][A-Za-z0-9_]*){0,2}"
 )
 
 
