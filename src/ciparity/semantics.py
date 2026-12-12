@@ -53,10 +53,14 @@ COMMANDS = {
     "uv sync --locked": ("uv sync --locked", "install", "uv"),
     "uv sync --frozen": ("uv sync --frozen", "install", "uv"),
     "poetry install": ("poetry install", "install", "poetry"),
+    "pdm install": ("pdm install", "install", "pdm"),
+    "pdm sync": ("pdm sync", "install", "pdm"),
     "uv run python -m pytest": ("uv run python -m pytest", "test", "uv"),
     "uv run pytest": ("uv run pytest", "test", "uv"),
     "poetry run python -m pytest": ("poetry run python -m pytest", "test", "poetry"),
     "poetry run pytest": ("poetry run pytest", "test", "poetry"),
+    "pdm run python -m pytest": ("pdm run python -m pytest", "test", "pdm"),
+    "pdm run pytest": ("pdm run pytest", "test", "pdm"),
     "npm ci": ("npm ci", "install", "npm"),
     "npm test": ("npm test", "test", "npm"),
     "npm run test": ("npm run test", "test", "npm"),
@@ -70,6 +74,8 @@ MANIFESTS = {
     "uv sync --locked": ("uv.lock",),
     "uv sync --frozen": ("uv.lock",),
     "poetry install": ("pyproject.toml", "poetry.lock"),
+    "pdm install": ("pyproject.toml", "pdm.lock"),
+    "pdm sync": ("pdm.lock",),
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),
     "pip editable project with dev extra": ("pyproject.toml", "setup.py", "setup.cfg"),
@@ -208,7 +214,7 @@ def command_kind(command: str | None) -> tuple[str, str, str] | None:
         return None
     tokens = command.split()
     for prefix, (label, purpose, tool) in COMMANDS.items():
-        if tool not in {"pytest", "python", "uv", "poetry"} or "pytest" not in prefix.split():
+        if tool not in {"pytest", "python", "uv", "poetry", "pdm"} or "pytest" not in prefix.split():
             continue
         parts = prefix.split()
         args = tokens[len(parts) :]

@@ -40,6 +40,8 @@ def test_unrecognised_editable_source_stays_opaque():
         ("python -m unittest discover", "python"),
         ("poetry run pytest", "poetry"),
         ("poetry run python -m pytest -q", "poetry"),
+        ("pdm run pytest", "pdm"),
+        ("pdm run python -m pytest -q", "pdm"),
     ],
 )
 def test_additional_static_test_invocations(command, tool):
@@ -163,6 +165,20 @@ def test_poetry_install_checks_both_conventional_project_files():
 
     assert command_kind("poetry install") == ("poetry install", "install", "poetry")
     assert MANIFESTS["poetry install"] == ("pyproject.toml", "poetry.lock")
+
+
+@pytest.mark.parametrize(
+    ("command", "expected_files"),
+    [
+        ("pdm install", ("pyproject.toml", "pdm.lock")),
+        ("pdm sync", ("pdm.lock",)),
+    ],
+)
+def test_pdm_install_modes_report_their_input_files(command, expected_files):
+    from ciparity.semantics import MANIFESTS
+
+    assert command_kind(command) == (command, "install", "pdm")
+    assert MANIFESTS[command] == expected_files
 
 
 def test_unresolved_job_guard_keeps_runtime_choices_unknown():
