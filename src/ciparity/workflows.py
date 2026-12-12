@@ -24,6 +24,7 @@ from .models import InputError, Job, Step, Unsupported, Workflow
 from .repository import read_project_text, workflows
 
 ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,127}")
+STEP_ID = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*")
 
 
 def parse_yaml(source: str) -> Any:
@@ -179,6 +180,7 @@ def parse_workflow(source: str, path: str) -> Workflow:
         if len(sequence) > 256:
             raise Unsupported("Job exceeds the 256-step limit.")
         steps = []
+        step_ids: set[str] = set()
         for number, raw_step in enumerate(sequence, 1):
             step = mapping(raw_step, "step")
             command, uses = optional_text(step, "run"), optional_text(step, "uses")
@@ -187,6 +189,12 @@ def parse_workflow(source: str, path: str) -> Workflow:
             effective = run_defaults | step
             env, dynamic = env_scope(step)
             step_id = optional_text(step, "id")
+            if step_id is not None:
+                if not STEP_ID.fullmatch(step_id):
+                    raise InputError("Invalid step ID.")
+                if step_id in step_ids:
+                    raise InputError("Duplicate step ID within a job.")
+                step_ids.add(step_id)
             steps.append(
                 Step(
                     number,
