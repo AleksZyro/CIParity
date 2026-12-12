@@ -85,6 +85,7 @@ MANIFESTS = {
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),
     "pip editable project with dev extra": ("pyproject.toml", "setup.py", "setup.cfg"),
+    "pip editable project with extras": ("pyproject.toml", "setup.py", "setup.cfg"),
 }
 
 
@@ -208,6 +209,10 @@ TEST_TARGET = re.compile(
     r"(?:tests?(?:/[A-Za-z0-9_*?-]+)*/?|(?:[A-Za-z0-9_*?-]+/)*test_"
     r"[A-Za-z0-9_*?-]+\.py)(?:::[A-Za-z_][A-Za-z0-9_]*){0,2}"
 )
+EDITABLE_EXTRA = re.compile(
+    r"(?:(python -m )?pip) install -e ([\"'])\.\["
+    r"[A-Za-z0-9][A-Za-z0-9._-]*(?:,[A-Za-z0-9][A-Za-z0-9._-]*)*\]\2"
+)
 
 
 def command_kind(command: str | None) -> tuple[str, str, str] | None:
@@ -216,6 +221,13 @@ def command_kind(command: str | None) -> tuple[str, str, str] | None:
     command = command.strip(" \t\r\n")
     if command in COMMANDS:
         return COMMANDS[command]
+    extra_install = EDITABLE_EXTRA.fullmatch(command)
+    if extra_install:
+        return (
+            "pip editable project with extras",
+            "install",
+            "python" if extra_install[1] else "pip",
+        )
     if not re.fullmatch(r"[\x20-\x7e\t]+", command):
         return None
     tokens = command.split()

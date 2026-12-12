@@ -27,6 +27,23 @@ def test_bare_pip_editable_install_is_classified():
     assert command_kind("pip install -e .") == ("pip editable project", "install", "pip")
 
 
+@pytest.mark.parametrize(
+    ("installer", "tool"),
+    [("pip", "pip"), ("python -m pip", "python")],
+)
+def test_quoted_project_extras_are_recognized_without_exposing_names(installer, tool):
+    from ciparity.semantics import MANIFESTS
+
+    command = f'{installer} install -e ".[test,lint]"'
+    assert command_kind(command) == ("pip editable project with extras", "install", tool)
+    assert MANIFESTS["pip editable project with extras"] == (
+        "pyproject.toml",
+        "setup.py",
+        "setup.cfg",
+    )
+    assert command_kind(f'{installer} install -e ".[test,,private]"') is None
+
+
 def test_unrecognised_editable_source_stays_opaque():
     assert command_kind('python -m pip install -e "somewhere[dev]"') is None
 
