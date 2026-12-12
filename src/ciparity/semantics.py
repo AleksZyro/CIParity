@@ -60,6 +60,8 @@ COMMANDS = {
     "hatch run pytest": ("hatch run pytest", "test", "hatch"),
     "hatch run python -m pytest": ("hatch run python -m pytest", "test", "hatch"),
     "hatch run test:pytest": ("hatch run test:pytest", "test", "hatch"),
+    "pixi run pytest": ("pixi run pytest", "test", "pixi"),
+    "pixi run python -m pytest": ("pixi run python -m pytest", "test", "pixi"),
     "pnpm install": ("pnpm install", "install", "pnpm"),
     "pnpm install --frozen-lockfile": ("pnpm install --frozen-lockfile", "install", "pnpm"),
     "yarn install": ("yarn install", "install", "yarn"),
@@ -258,7 +260,7 @@ def command_kind(command: str | None) -> tuple[str, str, str] | None:
     tokens = command.split()
     for prefix, (label, purpose, tool) in COMMANDS.items():
         is_hatch_pytest = tool == "hatch" and prefix.endswith("test:pytest")
-        if tool not in {"pytest", "python", "uv", "poetry", "pdm", "pipenv", "hatch"} or (
+        if tool not in {"pytest", "python", "uv", "poetry", "pdm", "pipenv", "hatch", "pixi"} or (
             "pytest" not in prefix.split() and not is_hatch_pytest
         ):
             continue

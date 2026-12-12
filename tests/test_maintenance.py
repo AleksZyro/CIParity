@@ -64,6 +64,8 @@ def test_unrecognised_editable_source_stays_opaque():
         ("hatch run pytest", "hatch"),
         ("hatch run python -m pytest -q", "hatch"),
         ("hatch run test:pytest -q", "hatch"),
+        ("pixi run pytest", "pixi"),
+        ("pixi run python -m pytest -q", "pixi"),
         ("pnpm test", "pnpm"),
         ("pnpm run test", "pnpm"),
         ("yarn test", "yarn"),

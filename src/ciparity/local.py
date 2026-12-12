@@ -24,6 +24,8 @@ FILES = (
     "poetry.lock",
     "hatch.toml",
     "pylock.toml",
+    "pixi.toml",
+    "pixi.lock",
     "Pipfile",
     "Pipfile.lock",
     "package.json",
@@ -36,7 +38,7 @@ FILES = (
     "setup.py",
     "setup.cfg",
 )
-TOOLS = ("git", "python", "pip", "uv", "poetry", "pdm", "pipenv", "hatch", "tox", "nox", "node", "npm", "pnpm", "yarn", "docker", "pytest")
+TOOLS = ("git", "python", "pip", "uv", "poetry", "pdm", "pipenv", "hatch", "pixi", "tox", "nox", "node", "npm", "pnpm", "yarn", "docker", "pytest")
 ENV_NAMES = ("CI", "GITHUB_ACTIONS", "VIRTUAL_ENV", "PYTHONPATH")
 SHELLS = {"bash", "sh", "zsh", "fish", "cmd", "pwsh", "powershell", "python"}
 PROBES = {"git": ["--version"], "node": ["--version"], "uv": ["--version"], "docker": ["--version"]}
