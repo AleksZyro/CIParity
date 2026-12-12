@@ -59,6 +59,7 @@ COMMANDS = {
     "poetry run pytest": ("poetry run pytest", "test", "poetry"),
     "npm ci": ("npm ci", "install", "npm"),
     "npm test": ("npm test", "test", "npm"),
+    "npm run test": ("npm run test", "test", "npm"),
     "python -m unittest": ("python -m unittest", "test", "python"),
     "python -m unittest discover": ("python -m unittest discover", "test", "python"),
 }

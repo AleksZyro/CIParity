@@ -35,6 +35,7 @@ def test_unrecognised_editable_source_stays_opaque():
     ("command", "tool"),
     [
         ("npm test", "npm"),
+        ("npm run test", "npm"),
         ("python -m unittest", "python"),
         ("python -m unittest discover", "python"),
         ("poetry run pytest", "poetry"),
