@@ -156,6 +156,16 @@ def test_local_only_observes(tmp_path, monkeypatch):
     assert architecture("AMD64") == architecture("x86_64") == "x64"
 
 
+def test_local_inventory_reports_hatch_and_pixi_configuration(tmp_path):
+    for name in ("hatch.toml", "pylock.toml", "pixi.toml", "pixi.lock"):
+        (tmp_path / name).write_text("")
+
+    local = inspect_local(tmp_path)
+    assert local.dependency_files == ["hatch.toml", "pylock.toml", "pixi.toml", "pixi.lock"]
+    assert "hatch" in local.tools
+    assert "pixi" in local.tools
+
+
 def test_timeout_does_not_leak(tmp_path, monkeypatch):
     binary = tmp_path / "native"
     binary.write_bytes(b"MZ00")
