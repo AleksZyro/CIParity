@@ -216,6 +216,11 @@ def test_pytest_targets_are_redacted():
         "pytest",
     )
     assert command_kind("pytest https://example.org/test_feature.py") is None
+    assert command_kind("pytest -q tests/unit/test_*.py") == (
+        "pytest -q <test target>",
+        "test",
+        "pytest",
+    )
 
 
 @pytest.mark.parametrize(

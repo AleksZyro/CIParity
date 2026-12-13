@@ -19,6 +19,29 @@ def test_block_with_two_commands_remains_unclassified():
 def test_dev_extra_install_is_classified(quote):
     command = f"python -m pip install -e {quote}.[dev]{quote}"
     assert command_kind(command) == ("pip editable project with dev extra", "install", "python")
+    command = f"pip install -e {quote}.[dev]{quote}"
+    assert command_kind(command) == ("pip editable project with dev extra", "install", "pip")
+
+
+def test_bare_pip_editable_install_is_classified():
+    assert command_kind("pip install -e .") == ("pip editable project", "install", "pip")
+
+
+@pytest.mark.parametrize(
+    ("installer", "tool"),
+    [("pip", "pip"), ("python -m pip", "python")],
+)
+def test_quoted_project_extras_are_recognized_without_exposing_names(installer, tool):
+    from ciparity.semantics import MANIFESTS
+
+    command = f'{installer} install -e ".[test,lint]"'
+    assert command_kind(command) == ("pip editable project with extras", "install", tool)
+    assert MANIFESTS["pip editable project with extras"] == (
+        "pyproject.toml",
+        "setup.py",
+        "setup.cfg",
+    )
+    assert command_kind(f'{installer} install -e ".[test,,private]"') is None
 
 
 def test_unrecognised_editable_source_stays_opaque():
@@ -29,8 +52,27 @@ def test_unrecognised_editable_source_stays_opaque():
     ("command", "tool"),
     [
         ("npm test", "npm"),
+        ("npm run test", "npm"),
         ("python -m unittest", "python"),
         ("python -m unittest discover", "python"),
+        ("poetry run pytest", "poetry"),
+        ("poetry run python -m pytest -q", "poetry"),
+        ("pdm run pytest", "pdm"),
+        ("pdm run python -m pytest -q", "pdm"),
+        ("pipenv run pytest", "pipenv"),
+        ("pipenv run python -m pytest -x", "pipenv"),
+        ("hatch run pytest", "hatch"),
+        ("hatch run python -m pytest -q", "hatch"),
+        ("hatch run test:pytest -q", "hatch"),
+        ("pixi run pytest", "pixi"),
+        ("pixi run python -m pytest -q", "pixi"),
+        ("pnpm test", "pnpm"),
+        ("pnpm run test", "pnpm"),
+        ("yarn test", "yarn"),
+        ("yarn run test", "yarn"),
+        ("nox -s tests", "nox"),
+        ("tox -e py", "tox"),
+        ("tox run -e py", "tox"),
     ],
 )
 def test_additional_static_test_invocations(command, tool):
@@ -147,6 +189,57 @@ def test_unlocked_uv_install_checks_project_metadata():
     from ciparity.semantics import MANIFESTS
 
     assert MANIFESTS["uv sync"] == ("pyproject.toml",)
+
+
+def test_poetry_install_checks_both_conventional_project_files():
+    from ciparity.semantics import MANIFESTS
+
+    assert command_kind("poetry install") == ("poetry install", "install", "poetry")
+    assert MANIFESTS["poetry install"] == ("pyproject.toml", "poetry.lock")
+
+
+@pytest.mark.parametrize(
+    ("command", "expected_files"),
+    [
+        ("pdm install", ("pyproject.toml", "pdm.lock")),
+        ("pdm sync", ("pdm.lock",)),
+    ],
+)
+def test_pdm_install_modes_report_their_input_files(command, expected_files):
+    from ciparity.semantics import MANIFESTS
+
+    assert command_kind(command) == (command, "install", "pdm")
+    assert MANIFESTS[command] == expected_files
+
+
+@pytest.mark.parametrize(
+    ("command", "expected_files"),
+    [
+        ("pipenv install", ("Pipfile", "Pipfile.lock")),
+        ("pipenv sync", ("Pipfile.lock",)),
+        ("pnpm install", ("pnpm-lock.yaml",)),
+        ("pnpm install --frozen-lockfile", ("pnpm-lock.yaml",)),
+        ("yarn install", ("yarn.lock",)),
+        ("yarn install --immutable", ("yarn.lock",)),
+        ("yarn install --frozen-lockfile", ("yarn.lock",)),
+    ],
+)
+def test_package_manager_install_modes_report_their_input_files(command, expected_files):
+    from ciparity.semantics import MANIFESTS
+
+    tool = {
+        "pipenv install": "pipenv",
+        "pipenv sync": "pipenv",
+        "yarn install": "yarn",
+        "yarn install --immutable": "yarn",
+        "yarn install --frozen-lockfile": "yarn",
+        "nox -s test": "nox",
+        "nox -s tests": "nox",
+        "tox -e py": "tox",
+        "tox run -e py": "tox",
+    }.get(command, "pnpm")
+    assert command_kind(command) == (command, "install", tool)
+    assert MANIFESTS[command] == expected_files
 
 
 def test_unresolved_job_guard_keeps_runtime_choices_unknown():

@@ -156,6 +156,16 @@ def test_local_only_observes(tmp_path, monkeypatch):
     assert architecture("AMD64") == architecture("x86_64") == "x64"
 
 
+def test_local_inventory_reports_hatch_and_pixi_configuration(tmp_path):
+    for name in ("hatch.toml", "pylock.toml", "pixi.toml", "pixi.lock"):
+        (tmp_path / name).write_text("")
+
+    local = inspect_local(tmp_path)
+    assert local.dependency_files == ["hatch.toml", "pylock.toml", "pixi.toml", "pixi.lock"]
+    assert "hatch" in local.tools
+    assert "pixi" in local.tools
+
+
 def test_timeout_does_not_leak(tmp_path, monkeypatch):
     binary = tmp_path / "native"
     binary.write_bytes(b"MZ00")
@@ -179,3 +189,17 @@ def test_static_matrix_object_fields():
     assert resolve("${{ matrix.target.experimental }}", variant) is None
     with pytest.raises(Unsupported):
         expand({"target": [{"nested": {"os": "ubuntu-latest"}}]})
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        "[{id: build, run: echo one}, {id: build, run: echo two}]",
+        "[{id: 'build.result', run: echo one}]",
+    ],
+)
+def test_invalid_step_ids_are_rejected(steps):
+    with pytest.raises(InputError, match="step ID"):
+        parse_workflow(
+            f"on: push\njobs: {{test: {{runs-on: ubuntu-latest, steps: {steps}}}}}", "ci.yml"
+        )

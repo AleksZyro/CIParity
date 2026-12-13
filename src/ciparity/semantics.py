@@ -36,6 +36,9 @@ COMMANDS = {
     "pip install -r requirements-dev.txt": ("pip requirements-dev.txt", "install", "pip"),
     "pip install -r requirements.txt": ("pip requirements.txt", "install", "pip"),
     "python -m pip install -e .": ("pip editable project", "install", "python"),
+    "pip install -e .": ("pip editable project", "install", "pip"),
+    'pip install -e ".[dev]"': ("pip editable project with dev extra", "install", "pip"),
+    "pip install -e '.[dev]'": ("pip editable project with dev extra", "install", "pip"),
     'python -m pip install -e ".[dev]"': (
         "pip editable project with dev extra",
         "install",
@@ -49,12 +52,42 @@ COMMANDS = {
     "uv sync": ("uv sync", "install", "uv"),
     "uv sync --locked": ("uv sync --locked", "install", "uv"),
     "uv sync --frozen": ("uv sync --frozen", "install", "uv"),
+    "poetry install": ("poetry install", "install", "poetry"),
+    "pdm install": ("pdm install", "install", "pdm"),
+    "pdm sync": ("pdm sync", "install", "pdm"),
+    "pipenv install": ("pipenv install", "install", "pipenv"),
+    "pipenv sync": ("pipenv sync", "install", "pipenv"),
+    "hatch run pytest": ("hatch run pytest", "test", "hatch"),
+    "hatch run python -m pytest": ("hatch run python -m pytest", "test", "hatch"),
+    "hatch run test:pytest": ("hatch run test:pytest", "test", "hatch"),
+    "pixi run pytest": ("pixi run pytest", "test", "pixi"),
+    "pixi run python -m pytest": ("pixi run python -m pytest", "test", "pixi"),
+    "pnpm install": ("pnpm install", "install", "pnpm"),
+    "pnpm install --frozen-lockfile": ("pnpm install --frozen-lockfile", "install", "pnpm"),
+    "yarn install": ("yarn install", "install", "yarn"),
+    "yarn install --immutable": ("yarn install --immutable", "install", "yarn"),
+    "yarn install --frozen-lockfile": ("yarn install --frozen-lockfile", "install", "yarn"),
     "uv run python -m pytest": ("uv run python -m pytest", "test", "uv"),
     "uv run pytest": ("uv run pytest", "test", "uv"),
+    "poetry run python -m pytest": ("poetry run python -m pytest", "test", "poetry"),
+    "poetry run pytest": ("poetry run pytest", "test", "poetry"),
+    "pdm run python -m pytest": ("pdm run python -m pytest", "test", "pdm"),
+    "pdm run pytest": ("pdm run pytest", "test", "pdm"),
+    "pipenv run python -m pytest": ("pipenv run python -m pytest", "test", "pipenv"),
+    "pipenv run pytest": ("pipenv run pytest", "test", "pipenv"),
     "npm ci": ("npm ci", "install", "npm"),
     "npm test": ("npm test", "test", "npm"),
+    "npm run test": ("npm run test", "test", "npm"),
+    "pnpm test": ("pnpm test", "test", "pnpm"),
+    "pnpm run test": ("pnpm run test", "test", "pnpm"),
+    "yarn test": ("yarn test", "test", "yarn"),
+    "yarn run test": ("yarn run test", "test", "yarn"),
     "python -m unittest": ("python -m unittest", "test", "python"),
     "python -m unittest discover": ("python -m unittest discover", "test", "python"),
+    "nox -s test": ("nox -s test", "test", "nox"),
+    "nox -s tests": ("nox -s tests", "test", "nox"),
+    "tox -e py": ("tox -e py", "test", "tox"),
+    "tox run -e py": ("tox run -e py", "test", "tox"),
 }
 MANIFESTS = {
     "pip requirements.txt": ("requirements.txt",),
@@ -62,9 +95,24 @@ MANIFESTS = {
     "uv sync": ("pyproject.toml",),
     "uv sync --locked": ("uv.lock",),
     "uv sync --frozen": ("uv.lock",),
+    "poetry install": ("pyproject.toml", "poetry.lock"),
+    "pdm install": ("pyproject.toml", "pdm.lock"),
+    "pdm sync": ("pdm.lock",),
+    "pipenv install": ("Pipfile", "Pipfile.lock"),
+    "pipenv sync": ("Pipfile.lock",),
+    "pnpm install": ("pnpm-lock.yaml",),
+    "pnpm install --frozen-lockfile": ("pnpm-lock.yaml",),
+    "yarn install": ("yarn.lock",),
+    "yarn install --immutable": ("yarn.lock",),
+    "yarn install --frozen-lockfile": ("yarn.lock",),
+    "nox -s test": ("noxfile.py", "pyproject.toml"),
+    "nox -s tests": ("noxfile.py", "pyproject.toml"),
+    "tox -e py": ("tox.ini", "tox.toml", "pyproject.toml"),
+    "tox run -e py": ("tox.ini", "tox.toml", "pyproject.toml"),
     "npm ci": ("package-lock.json",),
     "pip editable project": ("pyproject.toml", "setup.py", "setup.cfg"),
     "pip editable project with dev extra": ("pyproject.toml", "setup.py", "setup.cfg"),
+    "pip editable project with extras": ("pyproject.toml", "setup.py", "setup.cfg"),
 }
 
 
@@ -185,8 +233,12 @@ PYTEST_FLAGS = {
 
 
 TEST_TARGET = re.compile(
-    r"(?:tests?(?:/[A-Za-z0-9_-]+)*/?|(?:[A-Za-z0-9_-]+/)*test_"
-    r"[A-Za-z0-9_-]+\.py)(?:::[A-Za-z_][A-Za-z0-9_]*){0,2}"
+    r"(?:tests?(?:/[A-Za-z0-9_*?-]+)*/?|(?:[A-Za-z0-9_*?-]+/)*test_"
+    r"[A-Za-z0-9_*?-]+\.py)(?:::[A-Za-z_][A-Za-z0-9_]*){0,2}"
+)
+EDITABLE_EXTRA = re.compile(
+    r"(?:(python -m )?pip) install -e ([\"'])\.\["
+    r"[A-Za-z0-9][A-Za-z0-9._-]*(?:,[A-Za-z0-9][A-Za-z0-9._-]*)*\]\2"
 )
 
 
@@ -196,11 +248,21 @@ def command_kind(command: str | None) -> tuple[str, str, str] | None:
     command = command.strip(" \t\r\n")
     if command in COMMANDS:
         return COMMANDS[command]
+    extra_install = EDITABLE_EXTRA.fullmatch(command)
+    if extra_install:
+        return (
+            "pip editable project with extras",
+            "install",
+            "python" if extra_install[1] else "pip",
+        )
     if not re.fullmatch(r"[\x20-\x7e\t]+", command):
         return None
     tokens = command.split()
     for prefix, (label, purpose, tool) in COMMANDS.items():
-        if tool not in {"pytest", "python", "uv"} or "pytest" not in prefix.split():
+        is_hatch_pytest = tool == "hatch" and prefix.endswith("test:pytest")
+        if tool not in {"pytest", "python", "uv", "poetry", "pdm", "pipenv", "hatch", "pixi"} or (
+            "pytest" not in prefix.split() and not is_hatch_pytest
+        ):
             continue
         parts = prefix.split()
         args = tokens[len(parts) :]
